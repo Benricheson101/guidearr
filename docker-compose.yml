@@ -1,5 +1,6 @@
 services:
   guidearr:
+    image: benricheson101/guidearr:latest
     build:
       context: .
       dockerfile: ./Dockerfile
