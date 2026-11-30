@@ -1,0 +1,15 @@
+{
+  "extends": "./node_modules/@benricheson101/util/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "build",
+    "noEmit": false,
+    "moduleResolution": "nodenext",
+    "module": "nodenext",
+    "types": ["node"],
+    "lib": ["ESNext", "DOM"],
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["./src/**/*", "scripts/**/*"]
+}
