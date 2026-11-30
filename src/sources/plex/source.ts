@@ -3,19 +3,6 @@ import {_fetch, PlexAPI} from './api.js';
 import {convertAiring, convertChannel} from './convert.js';
 import type {GridData, LineupChannel} from './types.js';
 
-const describeLineups = async (
-  plex: PlexAPI,
-  country: string,
-  postalCode: string
-) => {
-  const {
-    MediaContainer: {Lineup: lineups},
-  } = await plex.getLineups(country, postalCode);
-  return lineups
-    .map(l => `  ${l.id}\t${l.type.padEnd(9)}\t${l.title}`)
-    .join('\n');
-};
-
 const getTunerChannelNrs = async (hdhrURL: string) => {
   const res = await _fetch(new URL('/lineup.json', hdhrURL)).then(
     r => r.json() as Promise<{GuideNumber: string}[]>
@@ -40,9 +27,11 @@ const pickChannel = (
       if (candidates.length > 1 && !overrideGridKey) {
         const others = candidates
           .filter(c => c !== chosen)
-          .map(c => `${c.title} (${c.gridKey})`);
+          .map(c => `${c.title} (${c.gridKey})`)
+          .join(', ');
+
         console.warn(
-          `[plex] channel ${channelNumber}: using ${chosen.title} (${chosen.gridKey}) but also matched ${others.join(', ')}`
+          `[plex] channel ${channelNumber}: using ${chosen.title} (${chosen.gridKey}) but also matched ${others}`
         );
       }
 
@@ -57,14 +46,7 @@ export const plexToXmltv = async (
   const plex = new PlexAPI(plexData.token);
 
   if (!plexData.lineup) {
-    const lineupList = await describeLineups(
-      plex,
-      plexData.country,
-      plexData.postal_code
-    );
-    throw new Error(
-      `plex source has no lineup set. available lineups for ${plexData.postal_code}:\n${lineupList}`
-    );
+    throw new Error('plex source has no lineup set');
   }
 
   const lineup = await plex.getLineupChannels(plexData.lineup);
