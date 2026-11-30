@@ -14,6 +14,8 @@ export type AppConfigPlexSourceData = {
 export type AppConfigXmltvSourceData = {
   /** Either an http/https url or file path */
   source: string;
+  /** Additional headers to add to remote xmltv request */
+  headers?: {[key: string]: string};
 };
 
 export type AppConfigSource =
@@ -22,6 +24,7 @@ export type AppConfigSource =
 
 export type AppConfig = {
   port: number;
+  days: number;
   sources: AppConfigSource[];
 };
 
@@ -38,6 +41,9 @@ export const loadConfig = (): AppConfig => {
 
   // TODO: validate this?
   config = toml.parse(configText);
+
+  config.port ||= 8_000;
+  config.days ||= 7;
 
   return config;
 };

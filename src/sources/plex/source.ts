@@ -1,4 +1,4 @@
-import type {AppConfigPlexSourceData} from '../config.js';
+import type {AppConfigPlexSourceData} from '../../config.js';
 import {PlexAPI} from './api.js';
 import {convertAiring, convertChannel} from './convert.js';
 import type {GridData, LineupChannel} from './types.js';
@@ -40,7 +40,7 @@ export const plexToXmltv = async (
     }
   }
 
-  const programs = [];
+  const programme = [];
   for (const channel of channels) {
     let grid: GridData;
     try {
@@ -63,13 +63,15 @@ export const plexToXmltv = async (
       );
     }
 
-    programs.push(
-      ...metadata.map(a => convertAiring(a, channel.channelNumber))
+    programme.push(
+      ...metadata.flatMap(a =>
+        a.Media.map(m => convertAiring(a, m, channel.channelNumber))
+      )
     );
   }
 
   return {
-    programs,
-    channels: channels.map(convertChannel),
+    programme,
+    channel: channels.map(convertChannel),
   };
 };

@@ -27,8 +27,11 @@ export const convertChannel = (c: {
   icon: c.lineupChannel?.thumb ? {'@src': c.lineupChannel.thumb} : undefined,
 });
 
-export const convertAiring = (airing: Airing, channelID: string) => {
-  const media = airing.Media[0];
+export const convertAiring = (
+  airing: Airing,
+  media: Airing['Media'][number],
+  channelID: string
+) => {
   const isEpisode = airing.type === 'episode';
   const hasEpisodeNumber = airing.index !== undefined;
   const poster =

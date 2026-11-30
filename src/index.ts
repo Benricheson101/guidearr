@@ -3,13 +3,14 @@ import {writeFileSync} from 'node:fs';
 import XMLBuilder from 'fast-xml-builder';
 
 import {loadConfig} from './config.js';
-import {plexToXmltv} from './plex/source.js';
+import {plexToXmltv} from './sources/plex/source.js';
+import {xmltvToXmltv} from './sources/xmltv/source.js';
 
 const main = async () => {
   const config = loadConfig();
 
   const endDate = new Date();
-  endDate.setDate(endDate.getDate() + 14);
+  endDate.setDate(endDate.getDate() + config.days);
 
   const channels = [];
   const programs = [];
@@ -19,10 +20,20 @@ const main = async () => {
       case 'plex': {
         const plexData = await plexToXmltv(source, endDate);
 
-        channels.push(...plexData.channels);
-        programs.push(...plexData.programs);
+        channels.push(...(plexData.channel || []));
+        programs.push(...(plexData.programme || []));
 
         break;
+      }
+
+      case 'xmltv': {
+        const xmltvData = await xmltvToXmltv(source);
+        if (!xmltvData) {
+          continue;
+        }
+
+        channels.push(...(xmltvData.channel || []));
+        programs.push(...(xmltvData.programme || []));
       }
     }
   }
