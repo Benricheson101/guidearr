@@ -1,0 +1,10 @@
+services:
+  guidearr:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    volumes:
+      - ./config.toml:/usr/src/app/config.toml:ro
+      # note: if this creates a folder, you need to delete it and run `touch xmltv.xml` before running
+      - ./xmltv.xml:/usr/src/app/xmltv.xml
+    restart: always

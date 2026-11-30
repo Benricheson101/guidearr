@@ -10,7 +10,8 @@ import {xmltvToXmltv} from './sources/xmltv/source.js';
 const run = async () => {
   const config = loadConfig();
 
-  console.log('[guidearr] generating');
+  console.error('[guidearr] guide generation starting');
+  const start = Date.now();
 
   const endDate = new Date();
   endDate.setDate(endDate.getDate() + config.guide_length_days);
@@ -69,17 +70,17 @@ const run = async () => {
   });
 
   writeFileSync(config.output_path, xmltv, 'utf8');
-  console.error(`[guidearr] done.`);
+  console.error(`[guidearr] done in ${((Date.now() - start) / 1_000).toPrecision(2)} seconds`);
 };
 
 const main = async () => {
   const config = loadConfig();
 
-  await run().catch(console.error);
+  run().catch(console.error);
 
   if (config.schedule) {
     schedule(config.schedule, async () => {
-      await run().catch(console.error);
+      run().catch(console.error);
     });
     console.error(`[cron] scheduled xmltv guide generation`);
   }
