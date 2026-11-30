@@ -24,16 +24,19 @@ export const xmltvToXmltv = async (
     xmltvConfigData.source.startsWith('http://') ||
     xmltvConfigData.source.startsWith('https://')
   ) {
-    data = await fetch(
+    const res = await fetch(
       xmltvConfigData.source,
       xmltvConfigData.headers ? {headers: xmltvConfigData.headers} : undefined
-    ).then(r => r.text());
+    );
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch xmltv', {cause: res});
+    }
+
+    data = await res.text();
   } else {
     if (!statSync(xmltvConfigData.source, {throwIfNoEntry: false})) {
-      console.error(
-        `[type=xmltv, source=${xmltvConfigData.source}] source file does not exist`
-      );
-      return;
+      throw new Error('source file does not exist', {cause: xmltvConfigData.source});
     }
 
     data = readFileSync(xmltvConfigData.source, 'utf8');

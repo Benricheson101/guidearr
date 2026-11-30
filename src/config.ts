@@ -7,8 +7,16 @@ type Source<Type extends string, Options extends {}> = {type: Type} & Options;
 export type AppConfigPlexSourceData = {
   /** Plex API token */
   token: string;
-  /** Plex server URL */
-  server: string;
+  /** the country the tv source is in */
+  country: string;
+  /** the postal code the tv source is in */
+  postal_code: string;
+  /** lineup id */
+  lineup: string;
+  /** hdhomerun url. set this so it only fetches the channels you need */
+  hdhomerun_url?: string;
+  /** overrides channel id. set this if two different tv guide entries conflict for your channel */
+  channel_overrides?: {[channelNumber: string]: string};
 };
 
 export type AppConfigXmltvSourceData = {
@@ -23,8 +31,12 @@ export type AppConfigSource =
   | Source<'xmltv', AppConfigXmltvSourceData>;
 
 export type AppConfig = {
-  port: number;
-  days: number;
+  /** where to write xmltv file to */
+  output_path: string;
+  /** node-cron schedule to automatically regenerate the xmltv file. (optional, only runs immediately if omitted) */
+  schedule?: string;
+  /** how many days the guide should be generated for (note: this only applies to some source, like plex. 'xmltv' uses the same length as the source) */
+  guide_length_days: number;
   sources: AppConfigSource[];
 };
 
@@ -42,8 +54,8 @@ export const loadConfig = (): AppConfig => {
   // TODO: validate this?
   config = toml.parse(configText);
 
-  config.port ||= 8_000;
-  config.days ||= 7;
+  config.output_path ||= 'xmltv.xml';
+  config.guide_length_days ||= 7;
 
   return config;
 };

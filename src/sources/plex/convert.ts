@@ -79,7 +79,7 @@ export const convertAiring = (
       ? undefined
       : {
           '@start': airing.originallyAvailableAt
-            .slice(0, 10)
+            ?.slice(0, 10)
             .replaceAll('-', ''),
         },
     new: media.premiere ? '' : undefined,

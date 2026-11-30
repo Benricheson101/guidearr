@@ -20,8 +20,16 @@ export type AppConfigSource =
       type: 'plex';
       /** Plex API token */
       token: string;
-      /** Plex server URL */
-      server: string;
+      /** the country the tv source is in */
+      country: string;
+      /** the postal code the tv source is in */
+      postal_code: string;
+      /** lineup id */
+      lineup: string;
+      /** hdhomerun url. set this so it only fetches the channels you need */
+      hdhomerun_url?: string;
+      /** overrides channel id. set this if two different tv guide entries conflict for your channel */
+      channel_overrides?: {[channelNumber: string]: string};
     }
   | {
       type: 'xmltv';
@@ -32,8 +40,12 @@ export type AppConfigSource =
     };
 
 export type AppConfig = {
-  /** port to serve xmltv. reachable at http://localhost:port/xmltv.xml */
-  port: number;
+  /** where to write xmltv file to */
+  output_path: string;
+  /** node-cron schedule to automatically regenerate the xmltv file. (optional, only runs immediately if omitted) */
+  schedule?: string;
+  /** how many days the guide should be generated for (note: this only applies to some source, like plex. 'xmltv' uses the same length as the source) */
+  guide_length_days: number;
   sources: AppConfigSource[];
 };
 ```

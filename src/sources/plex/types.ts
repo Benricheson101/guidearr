@@ -152,19 +152,35 @@ export type LineupChannel = {
   MediaContainer: {
     title: string;
     identifier: string;
-    size: string;
+    size: number;
     Channel: {
       affiliateCallSign: string;
       callSign: string;
       gridKey: string;
       hidden: boolean;
       id: string;
-      isiHd: boolean;
+      isHd: boolean;
       language: string;
       shortTitle?: string;
       thumb?: string;
       title: string;
       vcn: string;
+    }[];
+  };
+};
+
+export type LineupData = {
+  MediaContainer: {
+    identifier: string;
+    size: number;
+    Lineup: {
+      followed: boolean;
+      id: string;
+      isNational: boolean;
+      key: string;
+      source: 'Gracenote';
+      title: string;
+      type: 'cable' | 'satellite' | 'ota';
     }[];
   };
 };

@@ -1,40 +1,48 @@
 import {writeFileSync} from 'node:fs';
 
 import XMLBuilder from 'fast-xml-builder';
+import {schedule} from 'node-cron';
 
 import {loadConfig} from './config.js';
 import {plexToXmltv} from './sources/plex/source.js';
 import {xmltvToXmltv} from './sources/xmltv/source.js';
 
-const main = async () => {
+const run = async () => {
   const config = loadConfig();
 
+  console.log('[guidearr] generating');
+
   const endDate = new Date();
-  endDate.setDate(endDate.getDate() + config.days);
+  endDate.setDate(endDate.getDate() + config.guide_length_days);
 
   const channels = [];
   const programs = [];
 
   for (const source of config.sources) {
-    switch (source.type) {
-      case 'plex': {
-        const plexData = await plexToXmltv(source, endDate);
+    try {
+      switch (source.type) {
+        case 'plex': {
+          const plexData = await plexToXmltv(source, endDate);
 
-        channels.push(...(plexData.channel || []));
-        programs.push(...(plexData.programme || []));
+          channels.push(...(plexData.channel || []));
+          programs.push(...(plexData.programme || []));
 
-        break;
-      }
-
-      case 'xmltv': {
-        const xmltvData = await xmltvToXmltv(source);
-        if (!xmltvData) {
-          continue;
+          break;
         }
 
-        channels.push(...(xmltvData.channel || []));
-        programs.push(...(xmltvData.programme || []));
+        case 'xmltv': {
+          const xmltvData = await xmltvToXmltv(source);
+          if (!xmltvData) {
+            continue;
+          }
+
+          channels.push(...(xmltvData.channel || []));
+          programs.push(...(xmltvData.programme || []));
+        }
       }
+    } catch (err) {
+      console.error(`[guidearr] ${source.type} failed. aborting.`, err);
+      return;
     }
   }
 
@@ -59,9 +67,22 @@ const main = async () => {
       programme: programs,
     },
   });
-  // console.log(xmltv);
 
-  writeFileSync('xmltv.xml', xmltv, 'utf8');
+  writeFileSync(config.output_path, xmltv, 'utf8');
+  console.error(`[guidearr] done.`);
+};
+
+const main = async () => {
+  const config = loadConfig();
+
+  await run().catch(console.error);
+
+  if (config.schedule) {
+    schedule(config.schedule, async () => {
+      await run().catch(console.error);
+    });
+    console.error(`[cron] scheduled xmltv guide generation`);
+  }
 };
 
 main().catch(console.error);

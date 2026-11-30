@@ -1,10 +1,11 @@
-import type {DvrData, GridData, LineupChannel} from './types.ts';
+import type {GridData, LineupChannel, LineupData} from './types.ts';
 
 type Endpoint = (...args: string[]) => string;
 
 const ENDPOINTS = {
   lineupChannels: lineup => `/lineups/${lineup}/channels`,
-  dvrs: () => `/livetv/dvrs`,
+  lineups: (country, postalCode) =>
+    `/lineups?country=${encodeURIComponent(country)}&postalCode=${encodeURIComponent(postalCode)}`,
   guideBulk: (channelGridKey, startDate, endDate) => {
     const qs = Object.entries({channelGridKey, startDate, endDate})
       .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
@@ -14,27 +15,33 @@ const ENDPOINTS = {
   },
 } as const satisfies {[key: string]: Endpoint};
 
-type PlexAPIConfig = {
-  token: string;
-  server: string;
-};
+export const _fetch = async (...args: Parameters<typeof fetch>) => {
+  const res = await fetch(...args);
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${res.statusText}`, {cause: res});
+  }
+  return res;
+}
 
 export class PlexAPI {
   /**
    * @param token Plex X-API-TOKEN
    */
-  constructor(readonly config: PlexAPIConfig) {}
+  constructor(readonly token: string) {}
 
   async getLineupChannels(lineup: string): Promise<LineupChannel> {
-    return fetch(this.#epg(ENDPOINTS.lineupChannels(lineup)), {
+    return _fetch(this.#epg(ENDPOINTS.lineupChannels(lineup)), {
       headers: {accept: 'application/json'},
     }).then(r => r.json() as Promise<LineupChannel>);
   }
 
-  async getDvrs(): Promise<DvrData> {
-    return fetch(this.#server(ENDPOINTS.dvrs()), {
-      headers: {accept: 'application/json'},
-    }).then(r => r.json() as Promise<DvrData>);
+  async getLineups(country: string, postalCode: string): Promise<LineupData> {
+    return _fetch(
+      this.#epg(ENDPOINTS.lineups(country.toUpperCase(), postalCode)),
+      {
+        headers: {accept: 'application/json'},
+      }
+    ).then(r => r.json() as Promise<LineupData>);
   }
 
   async getGrid(channelGridKey: string, endDate: Date): Promise<GridData> {
@@ -44,22 +51,16 @@ export class PlexAPI {
     const start = formatDate(new Date());
     const end = formatDate(endDate);
 
-    return fetch(this.#epg(ENDPOINTS.guideBulk(channelGridKey, start, end)), {
+    return _fetch(this.#epg(ENDPOINTS.guideBulk(channelGridKey, start, end)), {
       headers: {
         accept: 'application/json',
       },
     }).then(r => r.json() as Promise<GridData>);
   }
 
-  #server(path: string): URL {
-    const u = new URL(path, this.config.server);
-    u.searchParams.append('X-Plex-Token', this.config.token);
-    return u;
-  }
-
   #epg(path: string): URL {
     const u = new URL(path, 'https://epg.provider.plex.tv');
-    u.searchParams.append('X-Plex-Token', this.config.token);
+    u.searchParams.append('X-Plex-Token', this.token);
     return u;
   }
 }
