@@ -36,7 +36,9 @@ export const xmltvToXmltv = async (
     data = await res.text();
   } else {
     if (!statSync(xmltvConfigData.source, {throwIfNoEntry: false})) {
-      throw new Error('source file does not exist', {cause: xmltvConfigData.source});
+      throw new Error('source file does not exist', {
+        cause: xmltvConfigData.source,
+      });
     }
 
     data = readFileSync(xmltvConfigData.source, 'utf8');

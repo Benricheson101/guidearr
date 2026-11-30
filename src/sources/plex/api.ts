@@ -21,7 +21,7 @@ export const _fetch = async (...args: Parameters<typeof fetch>) => {
     throw new Error(`HTTP ${res.status} ${res.statusText}`, {cause: res});
   }
   return res;
-}
+};
 
 export class PlexAPI {
   /**

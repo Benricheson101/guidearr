@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node --enable-source-maps .",
-    "fmt": "biome check . --write"
+    "fmt": "biome check . --write",
+    "lineups": "node --enable-source-maps ./build/scripts/lineups.js"
   },
   "keywords": [],
   "author": "",

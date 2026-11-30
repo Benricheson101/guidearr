@@ -70,7 +70,9 @@ const run = async () => {
   });
 
   writeFileSync(config.output_path, xmltv, 'utf8');
-  console.error(`[guidearr] done in ${((Date.now() - start) / 1_000).toPrecision(2)} seconds`);
+  console.error(
+    `[guidearr] done in ${((Date.now() - start) / 1_000).toPrecision(2)} seconds`
+  );
 };
 
 const main = async () => {
